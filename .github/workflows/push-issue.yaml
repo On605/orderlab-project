@@ -1,0 +1,31 @@
+name: Create Issue on Push
+
+on:
+  push:
+
+permissions:
+  issues: write
+
+jobs:
+  create-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create issue with gh api
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          COMPARE: ${{ github.event.compare }}
+        run: |
+          gh api repos/$REPO/issues \
+            --method POST \
+            -f title="Push 발생: ${BRANCH} @ ${SHA::7}" \
+            -f body="**${ACTOR}** 님이 \`${BRANCH}\` 브랜치에 Push 했습니다.
+
+          - Commit: ${SHA}
+          - Message: ${MESSAGE}
+          - Compare: ${COMPARE}" \
+            --jq '.html_url'
